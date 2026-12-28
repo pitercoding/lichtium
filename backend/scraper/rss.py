@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; ai-news-scraper/1.0)"
+    "User-Agent": "Mozilla/5.0 (compatible; lichtium/1.0)"
 }
 
 NEWS_SECTIONS = {"noticias"}
