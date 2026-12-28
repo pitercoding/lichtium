@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI News Scraper",
+  title: "Lichtium",
   description:
     "Tech news collected from RSS, with AI-generated summaries, key points and categories.",
 };

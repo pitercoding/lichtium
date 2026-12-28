@@ -17,7 +17,7 @@ export default function Header() {
                         height={28}
                         className="site-logo-icon"
                     />
-                    AI News Scraper
+                    Lichtium
                 </Link>
 
                 <nav>

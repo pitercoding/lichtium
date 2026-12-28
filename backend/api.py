@@ -13,7 +13,7 @@ from schemas import (
 
 
 app = FastAPI(
-    title="AI News Scraper API",
+    title="Lichtium API",
     description="REST API for AI-powered news analysis",
     version="1.0.0",
 )
