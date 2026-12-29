@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { GridIcon } from "@/components/Icons";
+
 
 // Replaces the default 404, which follows the system color scheme.
 export default function NotFound() {
@@ -13,7 +15,8 @@ export default function NotFound() {
                 className="article-link"
                 href="/"
             >
-                ← Back to articles
+                <GridIcon />
+                All articles
             </Link>
         </main>
     );

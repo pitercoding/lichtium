@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { PlusCircleIcon } from "@/components/Icons";
+
 import { formatDate } from "@/lib/formatDate";
 import { Article } from "@/types/article";
 
@@ -54,7 +56,8 @@ export default function ArticleCard({
             </p>
 
             <span className="article-read-more" aria-hidden="true">
-                Read more →
+                Read more
+                <PlusCircleIcon />
             </span>
         </article>
     );
