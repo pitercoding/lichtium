@@ -148,7 +148,7 @@ def test_ingest_articles_is_idempotent_across_runs(isolated_db, monkeypatch):
 def test_ingest_articles_continues_after_feed_failure(
     isolated_db,
     monkeypatch,
-    capsys,
+    caplog,
 ):
     def fake_fetch_news(feed_url):
         if feed_url == "https://broken.example.com/feed/":
@@ -163,7 +163,7 @@ def test_ingest_articles_continues_after_feed_failure(
     )
 
     assert result == {"new": 1, "existing": 0, "skipped": 0, "failed_feeds": 1}
-    assert "Feed failed: feed unavailable" in capsys.readouterr().out
+    assert "Feed failed: feed unavailable" in caplog.text
 
 
 def test_extract_contents_updates_articles_without_content(
@@ -220,7 +220,7 @@ def test_extract_contents_counts_empty_content_as_failure(
 def test_extract_contents_continues_after_individual_failure(
     isolated_db,
     monkeypatch,
-    capsys,
+    caplog,
 ):
     failing = _save_article("https://example.com/fail", title="Failing")
     working = _save_article("https://example.com/ok", title="Working")
@@ -238,7 +238,7 @@ def test_extract_contents_continues_after_individual_failure(
     assert result == {"extracted": 1, "failed": 1}
     assert database.get_article_by_id(failing.id).content == ""
     assert database.get_article_by_id(working.id).content == "Working content."
-    assert "Content extraction failed: timeout" in capsys.readouterr().out
+    assert "Content extraction failed: timeout" in caplog.text
 
 
 def test_analyze_articles_saves_analysis(isolated_db, monkeypatch):
@@ -284,7 +284,7 @@ def test_analyze_articles_skips_articles_without_content(
 def test_analyze_articles_continues_after_individual_failure(
     isolated_db,
     monkeypatch,
-    capsys,
+    caplog,
 ):
     failing = _save_article(
         "https://example.com/fail",
@@ -313,7 +313,7 @@ def test_analyze_articles_continues_after_individual_failure(
         database.get_article_by_id(working.id).ai_summary
         == "AI generated summary."
     )
-    assert "Analysis failed: OpenAI unavailable" in capsys.readouterr().out
+    assert "Analysis failed: OpenAI unavailable" in caplog.text
 
 
 def test_main_runs_full_pipeline(isolated_db, monkeypatch):

@@ -1,9 +1,13 @@
+import logging
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
 import feedparser
 import requests
 from bs4 import BeautifulSoup
+
+
+logger = logging.getLogger(__name__)
 
 
 HEADERS = {
@@ -73,8 +77,9 @@ def fetch_news(rss_url: str) -> list[dict]:
         )
 
         if published_at is None:
-            print(
-                f"Skipping article with invalid date: {entry.get('title', '')}"
+            logger.warning(
+                "Skipping article with invalid date: %s",
+                entry.get("title", ""),
             )
             continue
 

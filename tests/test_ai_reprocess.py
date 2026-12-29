@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import database
 from ai import reprocess
 from ai.client import ArticleAnalysis
+from pipeline import run
 
 
 def _save_article(url, title="Test Article"):
@@ -39,7 +40,7 @@ def test_main_saves_analysis_for_articles_without_analysis(
     article = _save_article("https://example.com/a")
 
     monkeypatch.setattr(
-        reprocess,
+        run,
         "analyze_article",
         lambda prompt: _make_analysis(),
     )
@@ -62,7 +63,7 @@ def test_main_keeps_non_ascii_key_points_readable(isolated_db, monkeypatch):
     article = _save_article("https://example.com/a")
 
     monkeypatch.setattr(
-        reprocess,
+        run,
         "analyze_article",
         lambda prompt: _make_analysis(),
     )
@@ -84,7 +85,7 @@ def test_main_sends_article_prompt_to_ai(isolated_db, monkeypatch):
 
         return _make_analysis()
 
-    monkeypatch.setattr(reprocess, "analyze_article", fake_analyze)
+    monkeypatch.setattr(run, "analyze_article", fake_analyze)
 
     reprocess.main()
 
@@ -109,7 +110,7 @@ def test_main_does_nothing_when_all_articles_are_analyzed(
     def fail_if_called(prompt):
         raise AssertionError("analyze_article should not be called")
 
-    monkeypatch.setattr(reprocess, "analyze_article", fail_if_called)
+    monkeypatch.setattr(run, "analyze_article", fail_if_called)
 
     reprocess.main()
 
@@ -136,7 +137,7 @@ def test_main_skips_articles_without_content(isolated_db, monkeypatch):
 
         return _make_analysis()
 
-    monkeypatch.setattr(reprocess, "analyze_article", fake_analyze)
+    monkeypatch.setattr(run, "analyze_article", fake_analyze)
 
     reprocess.main()
 
@@ -149,7 +150,7 @@ def test_main_skips_articles_without_content(isolated_db, monkeypatch):
 def test_main_continues_after_individual_failure(
     isolated_db,
     monkeypatch,
-    capsys,
+    caplog,
 ):
     failing = _save_article("https://example.com/fail", title="Failing")
     working = _save_article("https://example.com/ok", title="Working")
@@ -160,7 +161,7 @@ def test_main_continues_after_individual_failure(
 
         return _make_analysis()
 
-    monkeypatch.setattr(reprocess, "analyze_article", fake_analyze)
+    monkeypatch.setattr(run, "analyze_article", fake_analyze)
 
     reprocess.main()
 
@@ -170,7 +171,7 @@ def test_main_continues_after_individual_failure(
     assert failed_article.ai_summary is None
     assert saved_article.ai_summary == "AI generated summary."
 
-    assert "Analysis failed: OpenAI unavailable" in capsys.readouterr().out
+    assert "Analysis failed: OpenAI unavailable" in caplog.text
 
 
 def test_main_leaves_failed_article_available_for_retry(
@@ -182,7 +183,7 @@ def test_main_leaves_failed_article_available_for_retry(
     def always_fail(prompt):
         raise RuntimeError("boom")
 
-    monkeypatch.setattr(reprocess, "analyze_article", always_fail)
+    monkeypatch.setattr(run, "analyze_article", always_fail)
 
     reprocess.main()
 

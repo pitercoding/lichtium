@@ -458,3 +458,21 @@ def test_openapi_describes_every_operation():
 
             for parameter in operation.get("parameters", []):
                 assert parameter["description"]
+
+
+@pytest.mark.parametrize("term", ["%", "_"])
+def test_search_treats_wildcards_literally(term):
+    data = client.get("/articles", params={"search": term}).json()
+
+    assert data["total"] == 0
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/articles?offset=99999999999999999999",
+        "/articles/99999999999999999999",
+    ],
+)
+def test_numbers_beyond_the_database_range_are_rejected(url):
+    assert client.get(url).status_code == 422
