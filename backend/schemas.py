@@ -1,17 +1,19 @@
 import json
 from datetime import datetime, timezone
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class ArticleResponse(BaseModel):
     id: int
     title: str
-    url: str
-    published_at: datetime
-    ai_summary: str
-    key_points: list[str] | None
-    category: str | None
+    url: str = Field(description="Original article at the source.")
+    published_at: datetime = Field(description="Publication date in UTC.")
+    ai_summary: str = Field(description="Summary written by AI, in English.")
+    key_points: list[str] | None = Field(
+        description="Main points extracted by AI."
+    )
+    category: str | None = Field(description="Category assigned by AI.")
 
     @field_validator("published_at")
     @classmethod
@@ -36,6 +38,14 @@ class ArticleResponse(BaseModel):
 
 class ArticlePaginationResponse(BaseModel):
     items: list[ArticleResponse]
-    total: int
+    total: int = Field(description="Articles matching the filters.")
     limit: int
     offset: int
+
+
+class ErrorResponse(BaseModel):
+    detail: str
+
+
+class HealthResponse(BaseModel):
+    status: str
