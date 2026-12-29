@@ -1,0 +1,12 @@
+# Used by backend/Dockerfile (build context: repository root).
+# Everything is excluded unless listed, so .env and data/ never reach the image.
+*
+!requirements.txt
+!alembic.ini
+!alembic
+!backend
+
+**/__pycache__
+**/*.py[cod]
+**/.env*
+backend/Dockerfile
