@@ -1,14 +1,9 @@
 import { redirect } from "next/navigation";
 
 import ArticleCard from "@/components/ArticleCard";
-import CategoryFilter from "@/components/CategoryFilter";
-import SearchBar from "@/components/SearchBar";
 import Pagination from "@/components/Pagination";
 import { toListQuery } from "@/lib/listQuery";
-import {
-  getArticles,
-  getCategories,
-} from "@/services/articleService";
+import { getArticles } from "@/services/articleService";
 
 
 interface HomeProps {
@@ -25,7 +20,8 @@ export default async function Home({
 }: HomeProps) {
   const params = await searchParams;
 
-  const limit = 12;
+  // One featured article plus a grid that fills 3 and 2 columns.
+  const limit = 13;
 
   // The upper bound keeps the offset within what the API can handle.
   const page = Math.min(
@@ -54,34 +50,43 @@ export default async function Home({
 
   const listQuery = toListQuery({ ...params, page });
 
-  const categories = await getCategories();
+  const [featured, ...others] = data.items;
+  const isFirstUnfiltered = page === 1 && !params.category && !params.search;
+
+  let heading = params.category ? `${params.category} news` : "Latest News";
+
+  if (params.search) {
+    heading = `Results for “${params.search}”`;
+  }
 
   return (
-    <main>
-      <h1>Latest News</h1>
+    <main id="main">
+      <h1>{heading}</h1>
 
       <p>
-        {data.total} articles
+        {data.total} {data.total === 1 ? "article" : "articles"}
+        {params.search && params.category ? ` in ${params.category}` : ""}
       </p>
 
-      <div className="article-controls">
-        <SearchBar />
+      {featured ? (
+        <>
+          <ArticleCard
+            article={featured}
+            listQuery={listQuery}
+            featured
+            latest={isFirstUnfiltered}
+          />
 
-        <CategoryFilter
-          categories={categories}
-        />
-      </div>
-
-      {data.items.length > 0 ? (
-        <section className="article-grid">
-          {data.items.map((article) => (
-            <ArticleCard
-              key={article.id}
-              article={article}
-              listQuery={listQuery}
-            />
-          ))}
-        </section>
+          <div className="article-grid">
+            {others.map((article) => (
+              <ArticleCard
+                key={article.id}
+                article={article}
+                listQuery={listQuery}
+              />
+            ))}
+          </div>
+        </>
       ) : (
         <div className="empty-state">
           <h2>No articles found</h2>

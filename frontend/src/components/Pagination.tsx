@@ -36,7 +36,7 @@ export default function Pagination({
 
 
     return (
-        <nav className="pagination">
+        <nav className="pagination" aria-label="Pagination">
             <button
                 type="button"
                 onClick={() => goToPage(currentPage - 1)}

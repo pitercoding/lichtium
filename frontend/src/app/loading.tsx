@@ -1,6 +1,6 @@
 export default function Loading() {
     return (
-        <main className="loading">
+        <main id="main" className="loading">
             <p>Loading articles...</p>
         </main>
     )

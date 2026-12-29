@@ -1,49 +1,61 @@
 import Link from "next/link";
 
+import { formatDate } from "@/lib/formatDate";
 import { Article } from "@/types/article";
 
 interface ArticleCardProps {
     article: Article;
     listQuery: string;
+    featured?: boolean;
+    latest?: boolean;
 }
 
 export default function ArticleCard({
     article,
     listQuery,
+    featured = false,
+    latest = false,
 }: ArticleCardProps) {
     return (
-        <article className="article-card">
-            {article.category && (
-                <span className="article-category">
-                    {article.category}
-                </span>
-            )}
+        <article
+            className={
+                featured
+                    ? "article-card article-card-featured"
+                    : "article-card"
+            }
+        >
+            <div className="article-meta">
+                {latest && (
+                    <span className="article-latest">
+                        Latest
+                    </span>
+                )}
 
-            <h2 className="article-title">
-                {article.title}
+                {article.category && (
+                    <span className="article-category">
+                        {article.category}
+                    </span>
+                )}
+
+                <time dateTime={article.published_at}>
+                    {formatDate(article.published_at)}
+                </time>
+            </div>
+
+            <h2 className="article-title" lang="pt-BR">
+                {/* The only link of the card; CSS stretches it over the card. */}
+                <Link href={`/articles/${article.id}${listQuery}`}>
+                    {article.title}
+                </Link>
             </h2>
 
             <p className="article-summary">
                 {article.ai_summary}
             </p>
 
-            <div className="article-actions">
-                <Link
-                    className="article-link"
-                    href={`/articles/${article.id}${listQuery}`}
-                >
-                    View details →
-                </Link>
-
-                <a
-                    className="article-link article-external-link"
-                    href={article.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    Read original article →
-                </a>
-            </div>
+            <span className="article-read-more" aria-hidden="true">
+                Read more →
+            </span>
         </article>
     );
 }

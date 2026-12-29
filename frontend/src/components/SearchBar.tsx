@@ -43,9 +43,16 @@ export default function SearchBar() {
 
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form
+            className="search-form"
+            role="search"
+            onSubmit={handleSubmit}
+        >
             <input
+                // Remounts when the URL changes, to show the current search.
+                key={currentSearch}
                 type="search"
+                aria-label="Search articles"
                 name="search"
                 placeholder="Search articles..."
                 defaultValue={currentSearch}

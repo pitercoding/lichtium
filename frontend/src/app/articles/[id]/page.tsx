@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { formatDate } from "@/lib/formatDate";
 import { toListQuery } from "@/lib/listQuery";
+import { SITE_NAME, SOURCE_NAME } from "@/lib/site";
 import { getArticle } from "@/services/articleService";
 
 
@@ -17,6 +20,52 @@ interface ArticleDetailsPageProps {
 }
 
 
+// The API only accepts integer IDs.
+function findArticle(id: string) {
+    return /^\d+$/.test(id) ? getArticle(Number(id)) : null;
+}
+
+
+function excerpt(text: string, maxLength = 160): string {
+    if (text.length <= maxLength) {
+        return text;
+    }
+
+    return `${text.slice(0, text.lastIndexOf(" ", maxLength))}…`;
+}
+
+
+export async function generateMetadata({
+    params,
+}: Pick<ArticleDetailsPageProps, "params">): Promise<Metadata> {
+    const { id } = await params;
+    const article = await findArticle(id);
+
+    if (!article) {
+        return { title: "Page not found" };
+    }
+
+    const description = excerpt(article.ai_summary);
+    // Canonical without the list filters carried by the back link.
+    const url = `/articles/${article.id}`;
+
+    return {
+        title: article.title,
+        description,
+        alternates: { canonical: url },
+        openGraph: {
+            type: "article",
+            siteName: SITE_NAME,
+            title: article.title,
+            description,
+            url,
+            publishedTime: article.published_at,
+            images: "/opengraph-image",
+        },
+    };
+}
+
+
 export default async function ArticleDetailsPage({
     params,
     searchParams,
@@ -24,21 +73,14 @@ export default async function ArticleDetailsPage({
     const { id } = await params;
     const listQuery = toListQuery(await searchParams);
 
-    // The API only accepts integer IDs.
-    if (!/^\d+$/.test(id)) {
-        notFound();
-    }
-
-    const article = await getArticle(
-        Number(id),
-    );
+    const article = await findArticle(id);
 
     if (!article) {
         notFound();
     }
 
     return (
-        <main className="article-details">
+        <main id="main" className="article-details">
             <Link
                 className="article-back-link"
                 href={`/${listQuery}`}
@@ -46,26 +88,23 @@ export default async function ArticleDetailsPage({
                 ← Back to articles
             </Link>
 
-            {article.category && (
-                <span className="article-category">
-                    {article.category}
-                </span>
-            )}
+            <div className="article-meta">
+                {article.category && (
+                    <span className="article-category">
+                        {article.category}
+                    </span>
+                )}
 
-            <h1 className="article-details-title">
+                <time dateTime={article.published_at}>
+                    {formatDate(article.published_at)}
+                </time>
+
+                <span>{SOURCE_NAME}</span>
+            </div>
+
+            <h1 className="article-details-title" lang="pt-BR">
                 {article.title}
             </h1>
-
-            <p className="article-details-date">
-                Published on{" "}
-                {new Date(
-                    article.published_at,
-                ).toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                })}
-            </p>
 
             <section className="article-details-section article-ai-summary">
                 <h2>AI Summary</h2>
@@ -90,12 +129,12 @@ export default async function ArticleDetailsPage({
             )}
 
             <a
-                className="article-link"
+                className="article-source-button"
                 href={article.url}
                 target="_blank"
                 rel="noopener noreferrer"
             >
-                Read original article →
+                Read the full story on {SOURCE_NAME} →
             </a>
         </main>
     );
