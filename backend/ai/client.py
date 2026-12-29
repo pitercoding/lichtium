@@ -11,6 +11,9 @@ load_dotenv()
 
 api_key = os.getenv("OPENAI_API_KEY")
 
+# Models get retired, so it can be changed without touching the code.
+MODEL = os.getenv("OPENAI_MODEL") or "gpt-6-luna"
+
 if not api_key:
     raise ValueError(
         "OPENAI_API_KEY is not configured."
@@ -49,9 +52,10 @@ class ArticleAnalysis(BaseModel):
 
 def analyze_article(prompt: str) -> ArticleAnalysis:
     response = client.responses.parse(
-        model="gpt-5-mini",
+        model=MODEL,
         input=prompt,
         text_format=ArticleAnalysis,
+        reasoning={"effort": "low"},
     )
 
     return response.output_parsed
@@ -59,7 +63,7 @@ def analyze_article(prompt: str) -> ArticleAnalysis:
 
 def translate_title(title: str) -> str:
     response = client.responses.parse(
-        model="gpt-5-mini",
+        model=MODEL,
         input=(
             "Translate this Brazilian Portuguese news headline into English. "
             "Keep the names of products and companies.\n\n"
@@ -67,7 +71,7 @@ def translate_title(title: str) -> str:
         ),
         text_format=TitleTranslation,
         # Translation needs little reasoning, which is billed as output.
-        reasoning={"effort": "minimal"},
+        reasoning={"effort": "none"},
     )
 
     return response.output_parsed.title.strip()[:TITLE_MAX_LENGTH]
