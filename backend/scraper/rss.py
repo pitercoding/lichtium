@@ -12,6 +12,9 @@ HEADERS = {
 
 NEWS_SECTIONS = {"noticias"}
 
+# Size of the title column; PostgreSQL rejects longer values.
+TITLE_MAX_LENGTH = 500
+
 
 def is_news_article(url: str) -> bool:
     segments = [
@@ -76,7 +79,7 @@ def fetch_news(rss_url: str) -> list[dict]:
             continue
 
         article = {
-            "title": entry.get("title", ""),
+            "title": entry.get("title", "")[:TITLE_MAX_LENGTH],
             "url": entry.get("link", ""),
             "published_at": published_at,
             "summary": clean_summary(entry.get("summary", "")),

@@ -1,20 +1,43 @@
+import os
 from pathlib import Path
 
+from dotenv import load_dotenv
 from sqlalchemy import create_engine, distinct, func, select
 from sqlalchemy.orm import Session
 
 from models import Article, Base
 
 
+load_dotenv()
+
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATABASE_PATH = BASE_DIR / "data" / "news.db"
-DATABASE_URL = f"sqlite:///{DATABASE_PATH}"
+DEFAULT_DATABASE_URL = f"sqlite:///{DATABASE_PATH}"
 
 
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False},
-)
+def get_database_url() -> str:
+    return os.getenv("DATABASE_URL") or DEFAULT_DATABASE_URL
+
+
+def build_engine(url: str):
+    connect_args = {}
+
+    # SQLite-only option; FastAPI may use a connection from another thread.
+    if url.startswith("sqlite"):
+        connect_args["check_same_thread"] = False
+
+    # pool_pre_ping replaces connections closed by a suspended database.
+    return create_engine(
+        url,
+        connect_args=connect_args,
+        pool_pre_ping=True,
+    )
+
+
+DATABASE_URL = get_database_url()
+
+engine = build_engine(DATABASE_URL)
 
 
 def create_tables():

@@ -193,3 +193,25 @@ def test_fetch_article_content_returns_empty_string_when_entry_div_missing(
     content = rss.fetch_article_content("https://example.com/article")
 
     assert content == ""
+
+
+def test_fetch_news_truncates_titles_to_column_size(monkeypatch):
+    entries = [
+        {
+            "title": "a" * 600,
+            "link": "https://example.com/long-title",
+            "published": "Mon, 01 Jan 2024 10:00:00 +0000",
+            "summary": "<p>Summary</p>",
+        },
+    ]
+
+    monkeypatch.setattr(
+        rss.requests, "get", lambda *args, **kwargs: _FakeResponse()
+    )
+    monkeypatch.setattr(
+        rss.feedparser, "parse", lambda content: _FakeFeed(entries)
+    )
+
+    articles = rss.fetch_news("https://example.com/feed")
+
+    assert articles[0]["title"] == "a" * 500

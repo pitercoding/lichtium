@@ -224,3 +224,31 @@ def test_get_articles_without_content_returns_only_empty_content(isolated_db):
     assert [article.url for article in articles] == [
         "https://example.com/empty"
     ]
+
+
+def test_database_url_defaults_to_local_sqlite(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
+    assert database.get_database_url() == database.DEFAULT_DATABASE_URL
+
+
+def test_database_url_ignores_empty_variable(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "")
+
+    assert database.get_database_url() == database.DEFAULT_DATABASE_URL
+
+
+def test_database_url_reads_environment_variable(monkeypatch):
+    url = "postgresql://user:password@localhost:5432/lichtium"
+    monkeypatch.setenv("DATABASE_URL", url)
+
+    assert database.get_database_url() == url
+
+
+def test_postgres_url_uses_psycopg_driver():
+    engine = database.build_engine(
+        "postgresql://user:password@localhost:5432/lichtium"
+    )
+
+    assert engine.dialect.name == "postgresql"
+    assert engine.dialect.driver == "psycopg"
