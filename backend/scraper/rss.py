@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import urlparse
 
 import feedparser
@@ -25,12 +25,15 @@ def is_news_article(url: str) -> bool:
 
 def parse_published_at(value: str) -> datetime | None:
     try:
-        return datetime.strptime(
+        published_at = datetime.strptime(
             value,
             "%a, %d %b %Y %H:%M:%S %z",
         )
     except ValueError:
         return None
+
+    # SQLite drops the offset, so every date must be stored in UTC.
+    return published_at.astimezone(timezone.utc)
 
 
 def clean_summary(html: str) -> str:
