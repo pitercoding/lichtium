@@ -1,0 +1,83 @@
+# Local development stack. Production runs on Vercel, Render and Neon.
+#
+#   docker compose up -d --build    -> everything (site on http://localhost:3000)
+#   docker compose up -d postgres   -> database only, to run the code on your machine
+#   docker compose down             -> stop (data is kept); add -v to delete the data too
+#
+#   docker compose exec backend python -m pipeline.run    -> collect and analyze news
+#
+# OPENAI_API_KEY and OPENAI_MODEL come from the root .env (only the pipeline needs them).
+# The database credentials below are for local development only.
+
+name: lichtium
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: lichtium-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lichtium
+      POSTGRES_USER: lichtium
+      POSTGRES_PASSWORD: lichtium
+    ports:
+      # Loopback only. 5433 on the host avoids a clash with a PostgreSQL installed
+      # on your machine (usually 5432).
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      # PostgreSQL 18 images keep the data in a versioned folder under /var/lib/postgresql.
+      - lichtium-postgres-data:/var/lib/postgresql
+    healthcheck:
+      # -h checks TCP, which stays closed while the data directory is initialized.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "lichtium", "-d", "lichtium"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    image: lichtium-backend
+    container_name: lichtium-backend
+    build:
+      # The image needs backend/ and the Alembic files from the repository root.
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Replaces any DATABASE_URL from .env: inside the network the host is "postgres".
+      DATABASE_URL: postgresql+psycopg://lichtium:lichtium@postgres:5432/lichtium
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    image: lichtium-frontend
+    container_name: lichtium-frontend
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      # Read by the Next.js server; the browser never calls the API directly.
+      API_URL: http://backend:8000
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/icon.svg"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  lichtium-postgres-data:
