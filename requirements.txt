@@ -19,6 +19,8 @@ Mako==1.4.3
 MarkupSafe==3.0.4
 openai==3.76.1
 pydantic==2.14.4
+psycopg==3.3.11
+psycopg-binary==3.3.11
 pydantic_core==2.50.5
 python-dotenv==1.2.4
 requests==2.34.2
@@ -29,5 +31,6 @@ starlette==1.11.2
 truststore==0.10.5
 typing-inspection==0.4.5
 typing_extensions==4.16.0
+tzdata==2026.6
 urllib3==2.8.1
 uvicorn==0.58.0

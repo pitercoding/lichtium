@@ -6,6 +6,9 @@ from pathlib import Path
 
 os.environ.setdefault("OPENAI_API_KEY", "test-key")
 
+# Always overridden, so the tests can never touch a real database.
+os.environ["DATABASE_URL"] = "sqlite:///:memory:"
+
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
