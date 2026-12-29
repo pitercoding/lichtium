@@ -415,6 +415,7 @@ def test_published_at_is_returned_with_utc_time_zone():
 def test_article_schema_normalizes_published_at_to_utc(published_at):
     article = ArticleResponse(
         id=1,
+        display_title="Title",
         title="Title",
         url="https://example.com/article",
         published_at=published_at,
@@ -476,3 +477,21 @@ def test_search_treats_wildcards_literally(term):
 )
 def test_numbers_beyond_the_database_range_are_rejected(url):
     assert client.get(url).status_code == 422
+
+
+def test_title_is_in_english_and_keeps_the_original():
+    items = client.get("/articles?limit=100").json()["items"]
+    titles = {item["original_title"]: item["title"] for item in items}
+
+    assert titles["New AI model beats benchmarks"] == (
+        "Fresh model tops the charts"
+    )
+    # Without a translation yet, the original title is returned.
+    assert titles["Business quarterly report shows growth"] == (
+        "Business quarterly report shows growth"
+    )
+
+
+@pytest.mark.parametrize("term", ["tops the charts", "beats benchmarks"])
+def test_search_matches_english_and_original_titles(term):
+    assert client.get("/articles", params={"search": term}).json()["total"] == 1

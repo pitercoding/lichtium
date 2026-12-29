@@ -22,7 +22,16 @@ client = OpenAI(
 )
 
 
+# Size of the title columns; PostgreSQL rejects longer values.
+TITLE_MAX_LENGTH = 500
+
+
+class TitleTranslation(BaseModel):
+    title: str
+
+
 class ArticleAnalysis(BaseModel):
+    title: str
     summary: str
     key_points: list[str] = Field(
         min_length=3,
@@ -46,3 +55,19 @@ def analyze_article(prompt: str) -> ArticleAnalysis:
     )
 
     return response.output_parsed
+
+
+def translate_title(title: str) -> str:
+    response = client.responses.parse(
+        model="gpt-5-mini",
+        input=(
+            "Translate this Brazilian Portuguese news headline into English. "
+            "Keep the names of products and companies.\n\n"
+            f"Headline: {title}"
+        ),
+        text_format=TitleTranslation,
+        # Translation needs little reasoning, which is billed as output.
+        reasoning={"effort": "minimal"},
+    )
+
+    return response.output_parsed.title.strip()[:TITLE_MAX_LENGTH]

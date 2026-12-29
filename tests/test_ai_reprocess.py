@@ -24,6 +24,7 @@ def _save_article(url, title="Test Article"):
 def _make_analysis(**overrides):
     data = {
         "summary": "AI generated summary.",
+        "title": "English title",
         "key_points": ["ponto um", "ponto dois", "ponto três"],
         "category": "Technology",
     }

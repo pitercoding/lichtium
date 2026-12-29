@@ -7,7 +7,7 @@ sys.path.append(
     str(Path(__file__).resolve().parent.parent)
 )
 
-from ai.client import analyze_article
+from ai.client import TITLE_MAX_LENGTH, analyze_article
 from ai.prepare import create_article_prompt
 from database import (
     create_tables,
@@ -144,6 +144,7 @@ def analyze_articles() -> dict:
 
             update_article_analysis(
                 article_id=article.id,
+                title_en=analysis.title.strip()[:TITLE_MAX_LENGTH] or None,
                 ai_summary=analysis.summary,
                 key_points=key_points_json,
                 category=analysis.category,
