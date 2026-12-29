@@ -4,10 +4,12 @@ import { Article } from "@/types/article";
 
 interface ArticleCardProps {
     article: Article;
+    listQuery: string;
 }
 
 export default function ArticleCard({
     article,
+    listQuery,
 }: ArticleCardProps) {
     return (
         <article className="article-card">
@@ -28,7 +30,7 @@ export default function ArticleCard({
             <div className="article-actions">
                 <Link
                     className="article-link"
-                    href={`/articles/${article.id}`}
+                    href={`/articles/${article.id}${listQuery}`}
                 >
                     View details →
                 </Link>
