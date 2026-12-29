@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -60,6 +60,13 @@ def test_parse_published_at_parses_valid_rfc822_date():
     result = rss.parse_published_at("Mon, 01 Jan 2024 10:00:00 +0000")
 
     assert result == datetime(2024, 1, 1, 10, 0, 0, tzinfo=timezone.utc)
+
+
+def test_parse_published_at_converts_other_offsets_to_utc():
+    result = rss.parse_published_at("Mon, 01 Jan 2024 22:30:00 -0300")
+
+    assert result == datetime(2024, 1, 2, 1, 30, 0, tzinfo=timezone.utc)
+    assert result.utcoffset() == timedelta(0)
 
 
 def test_parse_published_at_returns_none_for_invalid_value():

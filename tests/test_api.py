@@ -1,7 +1,11 @@
+from datetime import datetime, timedelta, timezone
+
+import pytest
 from fastapi.testclient import TestClient
 
 from api import app
 from database import get_articles_without_analysis
+from schemas import ArticleResponse
 
 client = TestClient(app)
 
@@ -370,3 +374,39 @@ def test_get_article_by_id_still_returns_pending_article():
 
     assert data["id"] == pending.id
     assert data["ai_summary"] is None
+
+
+def test_published_at_is_returned_with_utc_time_zone():
+    items = client.get("/articles").json()["items"]
+    article = client.get(f"/articles/{items[0]['id']}").json()
+
+    assert items
+
+    for item in [*items, article]:
+        assert item["published_at"].endswith("Z")
+
+
+@pytest.mark.parametrize(
+    "published_at",
+    [
+        datetime(2024, 1, 2, 1, 30),
+        datetime(2024, 1, 2, 1, 30, tzinfo=timezone.utc),
+        datetime(2024, 1, 1, 22, 30, tzinfo=timezone(timedelta(hours=-3))),
+    ],
+)
+def test_article_schema_normalizes_published_at_to_utc(published_at):
+    article = ArticleResponse(
+        id=1,
+        title="Title",
+        url="https://example.com/article",
+        published_at=published_at,
+        summary="Summary",
+        content="Content",
+        ai_summary=None,
+        key_points=None,
+        category=None,
+    )
+
+    assert article.model_dump(mode="json")["published_at"] == (
+        "2024-01-02T01:30:00Z"
+    )
