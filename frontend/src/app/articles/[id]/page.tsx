@@ -20,9 +20,11 @@ interface ArticleDetailsPageProps {
 }
 
 
-// The API only accepts integer IDs.
+// The API only accepts IDs that fit a 32-bit database integer.
 function findArticle(id: string) {
-    return /^\d+$/.test(id) ? getArticle(Number(id)) : null;
+    const isValid = /^\d+$/.test(id) && Number(id) <= 2_147_483_647;
+
+    return isValid ? getArticle(Number(id)) : null;
 }
 
 

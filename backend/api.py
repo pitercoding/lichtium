@@ -14,6 +14,10 @@ from schemas import (
 )
 
 
+# Largest value accepted for IDs and offsets: a 32-bit database integer.
+MAX_INTEGER = 2**31 - 1
+
+
 TAGS = [
     {
         "name": "articles",
@@ -66,6 +70,7 @@ def list_articles(
     offset: int = Query(
         default=0,
         ge=0,
+        le=MAX_INTEGER,
         description="Number of articles to skip.",
     ),
 ):
@@ -116,7 +121,10 @@ def list_categories():
     },
 )
 def get_article(
-    article_id: int = Path(description="ID of the article."),
+    article_id: int = Path(
+        le=MAX_INTEGER,
+        description="ID of the article.",
+    ),
 ):
     """Return one analyzed article."""
     article = get_article_by_id(article_id)

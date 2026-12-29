@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, distinct, func, select
+from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 
 from models import Article, Base
@@ -73,11 +73,10 @@ def _apply_article_filters(
         )
 
     if search:
-        search_pattern = f"%{search}%"
-
+        # autoescape: "%" and "_" typed by the user are not wildcards.
         statement = statement.where(
-            Article.title.ilike(search_pattern)
-            | Article.ai_summary.ilike(search_pattern)
+            Article.title.icontains(search, autoescape=True)
+            | Article.ai_summary.icontains(search, autoescape=True)
         )
 
     return statement
@@ -172,7 +171,8 @@ def get_article_by_id(article_id: int):
 def get_categories():
     with Session(engine) as session:
         statement = (
-            select(distinct(Article.category))
+            select(Article.category)
+            .distinct()
             .where(Article.category.is_not(None))
             .order_by(Article.category)
         )

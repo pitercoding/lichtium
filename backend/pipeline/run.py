@@ -1,4 +1,5 @@
 import json
+import logging
 import sys
 from pathlib import Path
 
@@ -19,9 +20,22 @@ from database import (
 from scraper.rss import fetch_article_content, fetch_news, is_news_article
 
 
+logger = logging.getLogger(__name__)
+
+
 FEED_URLS = [
     "https://tecnoblog.net/feed/",
 ]
+
+
+def configure_logging():
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+    )
+
+    # Keeps the HTTP client of the OpenAI SDK from logging every request.
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
 
 
 def ingest_articles(feed_urls: list[str]) -> dict:
@@ -31,17 +45,17 @@ def ingest_articles(feed_urls: list[str]) -> dict:
     failed_feeds = 0
 
     for feed_url in feed_urls:
-        print(f"Fetching feed: {feed_url}")
+        logger.info("Fetching feed: %s", feed_url)
 
         try:
             articles = fetch_news(feed_url)
 
         except Exception as error:
             failed_feeds += 1
-            print(f"Feed failed: {error}")
+            logger.error("Feed failed: %s", error)
             continue
 
-        print(f"Found {len(articles)} articles.")
+        logger.info("Found %d articles.", len(articles))
 
         for article in articles:
             if not is_news_article(article["url"]):
@@ -54,7 +68,7 @@ def ingest_articles(feed_urls: list[str]) -> dict:
 
             if was_saved:
                 new_articles += 1
-                print(f"Saved: {article['title']}")
+                logger.info("Saved: %s", article["title"])
             else:
                 existing_articles += 1
 
@@ -69,25 +83,25 @@ def ingest_articles(feed_urls: list[str]) -> dict:
 def extract_contents() -> dict:
     articles = get_articles_without_content()
 
-    print(f"Articles without content: {len(articles)}")
+    logger.info("Articles without content: %d", len(articles))
 
     extracted = 0
     failed = 0
 
     for article in articles:
-        print(f"Fetching content: {article.title}")
+        logger.info("Fetching content: %s", article.title)
 
         try:
             content = fetch_article_content(article.url)
 
         except Exception as error:
             failed += 1
-            print(f"Content extraction failed: {error}")
+            logger.error("Content extraction failed: %s", error)
             continue
 
         if not content:
             failed += 1
-            print("Content not found.")
+            logger.warning("Content not found: %s", article.url)
             continue
 
         update_article_content(
@@ -106,13 +120,13 @@ def extract_contents() -> dict:
 def analyze_articles() -> dict:
     articles = get_articles_without_analysis()
 
-    print(f"Articles without AI analysis: {len(articles)}")
+    logger.info("Articles without AI analysis: %d", len(articles))
 
     analyzed = 0
     failed = 0
 
     for article in articles:
-        print(f"Analyzing: {article.title}")
+        logger.info("Analyzing: %s", article.title)
 
         try:
             prompt = create_article_prompt(
@@ -139,7 +153,7 @@ def analyze_articles() -> dict:
 
         except Exception as error:
             failed += 1
-            print(f"Analysis failed: {error}")
+            logger.error("Analysis failed: %s", error)
 
     return {
         "analyzed": analyzed,
@@ -148,30 +162,27 @@ def analyze_articles() -> dict:
 
 
 def main():
+    configure_logging()
     create_tables()
 
-    print("=== Phase A: ingestion ===")
+    logger.info("=== Phase A: ingestion ===")
     ingestion = ingest_articles(FEED_URLS)
 
-    print("")
-    print("=== Phase B: content extraction ===")
+    logger.info("=== Phase B: content extraction ===")
     extraction = extract_contents()
 
-    print("")
-    print("=== Phase C: AI analysis ===")
+    logger.info("=== Phase C: AI analysis ===")
     analysis = analyze_articles()
 
-    print("")
-    print("==========================================")
-    print(f"New articles: {ingestion['new']}")
-    print(f"Existing articles: {ingestion['existing']}")
-    print(f"Skipped (not news): {ingestion['skipped']}")
-    print(f"Failed feeds: {ingestion['failed_feeds']}")
-    print(f"Contents extracted: {extraction['extracted']}")
-    print(f"Content failures: {extraction['failed']}")
-    print(f"Articles analyzed: {analysis['analyzed']}")
-    print(f"Analysis failures: {analysis['failed']}")
-    print("==========================================")
+    logger.info("=== Summary ===")
+    logger.info("New articles: %d", ingestion["new"])
+    logger.info("Existing articles: %d", ingestion["existing"])
+    logger.info("Skipped (not news): %d", ingestion["skipped"])
+    logger.info("Failed feeds: %d", ingestion["failed_feeds"])
+    logger.info("Contents extracted: %d", extraction["extracted"])
+    logger.info("Content failures: %d", extraction["failed"])
+    logger.info("Articles analyzed: %d", analysis["analyzed"])
+    logger.info("Analysis failures: %d", analysis["failed"])
 
 
 if __name__ == "__main__":
