@@ -15,6 +15,18 @@ concurrency:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7
 
@@ -27,6 +39,16 @@ jobs:
       - run: pip install -r requirements-dev.txt
 
       - run: python -m pytest
+
+      # Throwaway database: the migrations must work on an empty PostgreSQL
+      # and match the models.
+      - name: Check migrations on PostgreSQL
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          alembic upgrade head
+          alembic check
+          alembic downgrade base
 
   frontend:
     runs-on: ubuntu-latest

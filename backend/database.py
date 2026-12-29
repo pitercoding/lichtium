@@ -37,6 +37,10 @@ def build_engine(url: str):
 
 DATABASE_URL = get_database_url()
 
+# data/ is not versioned, and SQLite does not create missing folders.
+if DATABASE_URL == DEFAULT_DATABASE_URL:
+    DATABASE_PATH.parent.mkdir(exist_ok=True)
+
 engine = build_engine(DATABASE_URL)
 
 
