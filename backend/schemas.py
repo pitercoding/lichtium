@@ -4,13 +4,12 @@ from datetime import datetime, timezone
 from pydantic import BaseModel, field_validator
 
 
-class ArticleBase(BaseModel):
+class ArticleResponse(BaseModel):
     id: int
     title: str
     url: str
     published_at: datetime
-    summary: str
-    ai_summary: str | None
+    ai_summary: str
     key_points: list[str] | None
     category: str | None
 
@@ -35,16 +34,8 @@ class ArticleBase(BaseModel):
         return value
 
 
-class ArticleListResponse(ArticleBase):
-    pass
-
-
-class ArticleResponse(ArticleBase):
-    content: str
-
-
 class ArticlePaginationResponse(BaseModel):
-    items: list[ArticleListResponse]
+    items: list[ArticleResponse]
     total: int
     limit: int
     offset: int

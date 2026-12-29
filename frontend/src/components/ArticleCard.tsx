@@ -22,7 +22,7 @@ export default function ArticleCard({
             </h2>
 
             <p className="article-summary">
-                {article.summary}
+                {article.ai_summary}
             </p>
 
             <div className="article-actions">

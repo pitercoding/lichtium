@@ -50,7 +50,7 @@ def _apply_article_filters(
 
         statement = statement.where(
             Article.title.ilike(search_pattern)
-            | Article.summary.ilike(search_pattern)
+            | Article.ai_summary.ilike(search_pattern)
         )
 
     return statement
@@ -83,7 +83,8 @@ def get_articles(
 ):
     with Session(engine) as session:
         statement = select(Article).order_by(
-            Article.published_at.desc()
+            Article.published_at.desc(),
+            Article.id.desc(),
         )
 
         statement = _apply_article_filters(

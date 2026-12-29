@@ -73,7 +73,8 @@ def list_categories():
 def get_article(article_id: int):
     article = get_article_by_id(article_id)
 
-    if not article:
+    # Articles become public only after the AI analysis.
+    if not article or article.ai_summary is None:
         raise HTTPException(
             status_code=404,
             detail="Article not found",
