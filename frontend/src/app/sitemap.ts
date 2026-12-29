@@ -1,12 +1,10 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 
 import { SITE_URL } from "@/lib/site";
 import { getArticles } from "@/services/articleService";
 import { Article } from "@/types/article";
 
-
-// Read at request time: the API is not available during the build.
-export const dynamic = "force-dynamic";
 
 // Largest page the API accepts.
 const PAGE_SIZE = 100;
@@ -35,6 +33,9 @@ async function getAllArticles(): Promise<Article[]> {
 
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    // Read at request time: the API is not available during the build.
+    await connection();
+
     const articles = await getAllArticles();
 
     return [
