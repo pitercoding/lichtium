@@ -4,7 +4,12 @@ import {
 } from "@/types/article";
 
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// Used only on the server, so it is not exposed to the browser.
+const API_URL = process.env.API_URL;
+
+// The API sleeps when idle and news changes only when the pipeline runs:
+// cached responses keep most visits from waiting for it to wake up.
+const CACHE = { next: { revalidate: 3600 } };
 
 
 interface GetArticlesParams {
@@ -54,7 +59,7 @@ export async function getArticles(
         ? `${API_URL}/articles?${queryString}`
         : `${API_URL}/articles`;
 
-    const response = await fetch(url);
+    const response = await fetch(url, CACHE);
 
     if (!response.ok) {
         throw new Error("Failed to fetch articles.");
@@ -64,7 +69,7 @@ export async function getArticles(
 }
 
 export async function getCategories(): Promise<string[]> {
-    const response = await fetch(`${API_URL}/categories`);
+    const response = await fetch(`${API_URL}/categories`, CACHE);
 
     if (!response.ok) {
         throw new Error("Failed to fetch categories.");
@@ -76,7 +81,7 @@ export async function getCategories(): Promise<string[]> {
 export async function getArticle(
     id: number,
 ): Promise<Article | null> {
-    const response = await fetch(`${API_URL}/articles/${id}`);
+    const response = await fetch(`${API_URL}/articles/${id}`, CACHE);
 
     // Only a 404 means "no such article"; other failures are real errors.
     if (response.status === 404) {
