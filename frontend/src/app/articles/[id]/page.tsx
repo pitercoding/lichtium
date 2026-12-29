@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ExternalLinkIcon, GridIcon } from "@/components/Icons";
+
 import { formatDate } from "@/lib/formatDate";
 import { toListQuery } from "@/lib/listQuery";
 import { SITE_NAME, SOURCE_NAME } from "@/lib/site";
@@ -87,7 +89,8 @@ export default async function ArticleDetailsPage({
                 className="article-back-link"
                 href={`/${listQuery}`}
             >
-                ← Back to articles
+                <GridIcon />
+                All articles
             </Link>
 
             <div className="article-meta">
@@ -136,7 +139,8 @@ export default async function ArticleDetailsPage({
                 target="_blank"
                 rel="noopener noreferrer"
             >
-                Read the full story on {SOURCE_NAME} →
+                <ExternalLinkIcon />
+                Read the full story on {SOURCE_NAME}
             </a>
         </main>
     );

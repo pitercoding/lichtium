@@ -176,7 +176,16 @@ main>p {
   font-size: 17px;
 }
 
+.icon {
+  flex-shrink: 0;
+  width: 1.15em;
+  height: 1.15em;
+}
+
 .article-read-more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-top: auto;
   color: var(--accent);
   font-size: 14px;
@@ -184,6 +193,8 @@ main>p {
 }
 
 .article-link {
+  align-items: center;
+  gap: 6px;
   color: var(--accent);
   font-size: 14px;
   font-weight: 600;
@@ -233,7 +244,9 @@ main>p {
 }
 
 .article-back-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 28px;
   color: var(--muted);
   font-size: 14px;
@@ -298,7 +311,10 @@ main>p {
 }
 
 .article-source-button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 13px 20px;
   border-radius: 8px;
   background: var(--accent);
@@ -576,6 +592,6 @@ main>p {
 }
 
 .error-page .article-link {
-  display: inline-block;
+  display: inline-flex;
   margin-top: 20px;
 }
