@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { toListQuery } from "@/lib/listQuery";
 import { getArticle } from "@/services/articleService";
 
 
@@ -8,21 +9,31 @@ interface ArticleDetailsPageProps {
     params: Promise<{
         id: string;
     }>;
+    searchParams: Promise<{
+        category?: string;
+        search?: string;
+        page?: string;
+    }>;
 }
 
 
 export default async function ArticleDetailsPage({
     params,
+    searchParams,
 }: ArticleDetailsPageProps) {
     const { id } = await params;
+    const listQuery = toListQuery(await searchParams);
 
-    let article;
+    // The API only accepts integer IDs.
+    if (!/^\d+$/.test(id)) {
+        notFound();
+    }
 
-    try {
-        article = await getArticle(
-            Number(id),
-        );
-    } catch {
+    const article = await getArticle(
+        Number(id),
+    );
+
+    if (!article) {
         notFound();
     }
 
@@ -30,7 +41,7 @@ export default async function ArticleDetailsPage({
         <main className="article-details">
             <Link
                 className="article-back-link"
-                href="/"
+                href={`/${listQuery}`}
             >
                 ← Back to articles
             </Link>

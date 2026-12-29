@@ -5,12 +5,12 @@ interface ErrorPageProps {
     error: Error & {
         digest?: string;
     };
-    reset: () => void;
+    retry: () => void;
 }
 
 
 export default function ErrorPage({
-    reset,
+    retry,
 }: ErrorPageProps) {
     return (
         <main className="error-page">
@@ -20,7 +20,7 @@ export default function ErrorPage({
 
             <button
                 type="button"
-                onClick={reset}
+                onClick={() => retry()}
             >
                 Try again
             </button>

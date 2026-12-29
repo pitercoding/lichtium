@@ -75,8 +75,13 @@ export async function getCategories(): Promise<string[]> {
 
 export async function getArticle(
     id: number,
-): Promise<Article> {
+): Promise<Article | null> {
     const response = await fetch(`${API_URL}/articles/${id}`);
+
+    // Only a 404 means "no such article"; other failures are real errors.
+    if (response.status === 404) {
+        return null;
+    }
 
     if (!response.ok) {
         throw new Error("Failed to fetch article.");

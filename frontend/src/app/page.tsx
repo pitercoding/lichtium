@@ -1,7 +1,10 @@
+import { redirect } from "next/navigation";
+
 import ArticleCard from "@/components/ArticleCard";
 import CategoryFilter from "@/components/CategoryFilter";
 import SearchBar from "@/components/SearchBar";
 import Pagination from "@/components/Pagination";
+import { toListQuery } from "@/lib/listQuery";
 import {
   getArticles,
   getCategories,
@@ -24,7 +27,11 @@ export default async function Home({
 
   const limit = 12;
 
-  const page = Math.max(1, Math.floor(Number(params.page)) || 1);
+  // The upper bound keeps the offset within what the API can handle.
+  const page = Math.min(
+    1_000_000,
+    Math.max(1, Math.floor(Number(params.page)) || 1),
+  );
 
   const offset = (page - 1) * limit;
 
@@ -38,6 +45,14 @@ export default async function Home({
   const totalPages = Math.ceil(
     data.total / limit,
   );
+
+  const lastPage = Math.max(1, totalPages);
+
+  if (page > lastPage) {
+    redirect(`/${toListQuery({ ...params, page: lastPage })}`);
+  }
+
+  const listQuery = toListQuery({ ...params, page });
 
   const categories = await getCategories();
 
@@ -63,6 +78,7 @@ export default async function Home({
             <ArticleCard
               key={article.id}
               article={article}
+              listQuery={listQuery}
             />
           ))}
         </section>
