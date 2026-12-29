@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Newsreader } from "next/font/google";
 
 import Header from "@/components/Header";
 
@@ -10,8 +10,9 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Serif designed for reading news on screen; used in headlines.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
 });
 
@@ -21,11 +22,16 @@ export const metadata: Metadata = {
     "Tech news collected from RSS, with AI-generated summaries, key points and categories.",
 };
 
+export const viewport: Viewport = {
+  themeColor: "#0f1115",
+  colorScheme: "dark",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${geistSans.variable} ${newsreader.variable}`}
     >
       <body>
         <Header />
