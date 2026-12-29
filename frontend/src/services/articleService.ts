@@ -1,5 +1,5 @@
 import {
-    ArticleDetails,
+    Article,
     ArticlePaginationResponse,
 } from "@/types/article";
 
@@ -75,7 +75,7 @@ export async function getCategories(): Promise<string[]> {
 
 export async function getArticle(
     id: number,
-): Promise<ArticleDetails> {
+): Promise<Article> {
     const response = await fetch(`${API_URL}/articles/${id}`);
 
     if (!response.ok) {

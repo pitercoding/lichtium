@@ -56,30 +56,11 @@ export default async function ArticleDetailsPage({
                 })}
             </p>
 
-            <p className="article-details-summary">
-                {article.summary}
-            </p>
+            <section className="article-details-section article-ai-summary">
+                <h2>AI Summary</h2>
 
-            <section className="article-details-content">
-                <h2>Article Content</h2>
-
-                {article.content
-                    .split(/\n+/)
-                    .filter((paragraph) => paragraph.trim())
-                    .map((paragraph, index) => (
-                        <p key={index}>
-                            {paragraph.trim()}
-                        </p>
-                    ))}
+                <p>{article.ai_summary}</p>
             </section>
-
-            {article.ai_summary && (
-                <section className="article-details-section article-ai-summary">
-                    <h2>AI Summary</h2>
-
-                    <p>{article.ai_summary}</p>
-                </section>
-            )}
 
             {article.key_points && (
                 <section className="article-details-section">

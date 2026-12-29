@@ -34,7 +34,6 @@ def test_get_articles():
         assert "title" in article
         assert "url" in article
         assert "published_at" in article
-        assert "summary" in article
         assert "ai_summary" in article
         assert "key_points" in article
         assert "category" in article
@@ -43,7 +42,6 @@ def test_get_articles():
         assert isinstance(article["title"], str)
         assert isinstance(article["url"], str)
         assert isinstance(article["published_at"], str)
-        assert isinstance(article["summary"], str)
 
         assert article["ai_summary"] is None or isinstance(
             article["ai_summary"],
@@ -131,9 +129,9 @@ def test_get_articles_with_search():
 
     for article in data["items"]:
         title = article["title"].lower()
-        summary = article["summary"].lower()
+        ai_summary = article["ai_summary"].lower()
 
-        assert "python" in title or "python" in summary
+        assert "python" in title or "python" in ai_summary
 
 
 def test_get_articles_with_category_and_search():
@@ -152,9 +150,9 @@ def test_get_articles_with_category_and_search():
         assert article["category"] == "AI"
 
         title = article["title"].lower()
-        summary = article["summary"].lower()
+        ai_summary = article["ai_summary"].lower()
 
-        assert "python" in title or "python" in summary
+        assert "python" in title or "python" in ai_summary
 
 
 def test_get_article_by_id():
@@ -180,8 +178,6 @@ def test_get_article_by_id():
     assert "title" in data
     assert "url" in data
     assert "published_at" in data
-    assert "summary" in data
-    assert "content" in data
     assert "ai_summary" in data
     assert "key_points" in data
     assert "category" in data
@@ -190,8 +186,7 @@ def test_get_article_by_id():
     assert isinstance(data["title"], str)
     assert isinstance(data["url"], str)
     assert isinstance(data["published_at"], str)
-    assert isinstance(data["summary"], str)
-    assert isinstance(data["content"], str)
+    assert isinstance(data["ai_summary"], str)
 
 
 def test_get_article_not_found():
@@ -363,17 +358,39 @@ def test_get_articles_category_filter_does_not_return_pending_articles():
     assert response["total"] == 0
 
 
-def test_get_article_by_id_still_returns_pending_article():
+def test_get_article_by_id_returns_404_for_pending_article():
     pending = get_articles_without_analysis()[0]
 
     response = client.get(f"/articles/{pending.id}")
 
-    assert response.status_code == 200
+    assert response.status_code == 404
 
-    data = response.json()
 
-    assert data["id"] == pending.id
-    assert data["ai_summary"] is None
+def test_responses_do_not_expose_source_text():
+    items = client.get("/articles").json()["items"]
+    article = client.get(f"/articles/{items[0]['id']}").json()
+
+    assert items
+
+    for item in [*items, article]:
+        assert "content" not in item
+        assert "summary" not in item
+
+
+def test_search_matches_ai_summary():
+    data = client.get("/articles?search=natural language").json()
+
+    assert data["total"] == 1
+    assert data["items"][0]["title"] == (
+        "AI-powered python code generator launches"
+    )
+
+
+def test_search_ignores_rss_summary():
+    # "improvements" appears only in the RSS summary of the seed data.
+    data = client.get("/articles?search=improvements").json()
+
+    assert data["total"] == 0
 
 
 def test_published_at_is_returned_with_utc_time_zone():
@@ -400,9 +417,7 @@ def test_article_schema_normalizes_published_at_to_utc(published_at):
         title="Title",
         url="https://example.com/article",
         published_at=published_at,
-        summary="Summary",
-        content="Content",
-        ai_summary=None,
+        ai_summary="Summary",
         key_points=None,
         category=None,
     )
