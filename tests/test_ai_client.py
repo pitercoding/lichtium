@@ -93,9 +93,10 @@ def test_analyze_article_calls_openai_with_structured_output(monkeypatch):
     assert result is expected
     assert calls == [
         {
-            "model": "gpt-5-mini",
+            "model": ai_client.MODEL,
             "input": "my prompt",
             "text_format": ArticleAnalysis,
+            "reasoning": {"effort": "low"},
         }
     ]
 
@@ -132,4 +133,6 @@ def test_translate_title_returns_the_translated_headline(monkeypatch):
 
     assert translate_title("Chrome ganha correção") == "Chrome gets a fix"
     assert calls[0]["text_format"] is TitleTranslation
+    assert calls[0]["model"] == ai_client.MODEL
+    assert calls[0]["reasoning"] == {"effort": "none"}
     assert "Chrome ganha correção" in calls[0]["input"]
