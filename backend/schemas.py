@@ -6,7 +6,14 @@ from pydantic import BaseModel, Field, field_validator
 
 class ArticleResponse(BaseModel):
     id: int
-    title: str
+    title: str = Field(
+        validation_alias="display_title",
+        description="Title in English.",
+    )
+    original_title: str = Field(
+        validation_alias="title",
+        description="Title as published by the source.",
+    )
     url: str = Field(description="Original article at the source.")
     published_at: datetime = Field(description="Publication date in UTC.")
     ai_summary: str = Field(description="Summary written by AI, in English.")

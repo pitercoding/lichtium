@@ -4,7 +4,12 @@ import pytest
 from pydantic import ValidationError
 
 from ai import client as ai_client
-from ai.client import ArticleAnalysis, analyze_article
+from ai.client import (
+    ArticleAnalysis,
+    TitleTranslation,
+    analyze_article,
+    translate_title,
+)
 
 
 ALLOWED_CATEGORIES = [
@@ -19,6 +24,7 @@ ALLOWED_CATEGORIES = [
 
 def _make_analysis_data(**overrides):
     data = {
+        "title": "A short title",
         "summary": "A short summary.",
         "key_points": ["one", "two", "three"],
         "category": "AI",
@@ -106,3 +112,24 @@ def test_analyze_article_propagates_openai_errors(monkeypatch):
 
     with pytest.raises(RuntimeError, match="OpenAI unavailable"):
         analyze_article("my prompt")
+
+
+def test_translate_title_returns_the_translated_headline(monkeypatch):
+    calls = []
+
+    def fake_parse(**kwargs):
+        calls.append(kwargs)
+
+        return SimpleNamespace(
+            output_parsed=TitleTranslation(title="  Chrome gets a fix  ")
+        )
+
+    monkeypatch.setattr(
+        ai_client.client,
+        "responses",
+        SimpleNamespace(parse=fake_parse),
+    )
+
+    assert translate_title("Chrome ganha correção") == "Chrome gets a fix"
+    assert calls[0]["text_format"] is TitleTranslation
+    assert "Chrome ganha correção" in calls[0]["input"]

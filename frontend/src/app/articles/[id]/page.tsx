@@ -83,6 +83,8 @@ export default async function ArticleDetailsPage({
         notFound();
     }
 
+    const isTranslated = article.title !== article.original_title;
+
     return (
         <main id="main" className="article-details">
             <Link
@@ -107,9 +109,19 @@ export default async function ArticleDetailsPage({
                 <span>{SOURCE_NAME}</span>
             </div>
 
-            <h1 className="article-details-title" lang="pt-BR">
+            <h1
+                className="article-details-title"
+                lang={isTranslated ? undefined : "pt-BR"}
+            >
                 {article.title}
             </h1>
+
+            {isTranslated && (
+                <p className="article-original-title">
+                    Original title:{" "}
+                    <span lang="pt-BR">{article.original_title}</span>
+                </p>
+            )}
 
             <section className="article-details-section article-ai-summary">
                 <h2>AI Summary</h2>

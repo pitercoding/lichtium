@@ -22,6 +22,7 @@ def _make_feed_article(url, title="Feed Article"):
 def _make_analysis():
     return ArticleAnalysis(
         summary="AI generated summary.",
+        title="English title",
         key_points=["ponto um", "ponto dois", "ponto três"],
         category="Technology",
     )
@@ -430,3 +431,17 @@ def test_main_analyzes_article_only_after_content_is_recovered(
     assert len(prompts) == 1
     assert "Recovered content." in prompts[0]
     assert article.ai_summary == "AI generated summary."
+
+
+def test_analyze_articles_saves_the_english_title(isolated_db, monkeypatch):
+    article = _save_article(
+        "https://example.com/a", title="Título", content="Content."
+    )
+    monkeypatch.setattr(run, "analyze_article", lambda prompt: _make_analysis())
+
+    run.analyze_articles()
+
+    saved = database.get_article_by_id(article.id)
+
+    assert saved.title == "Título"
+    assert saved.title_en == "English title"

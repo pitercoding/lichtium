@@ -76,6 +76,7 @@ def _apply_article_filters(
         # autoescape: "%" and "_" typed by the user are not wildcards.
         statement = statement.where(
             Article.title.icontains(search, autoescape=True)
+            | Article.title_en.icontains(search, autoescape=True)
             | Article.ai_summary.icontains(search, autoescape=True)
         )
 
@@ -141,6 +142,34 @@ def get_articles_without_analysis():
         result = session.execute(statement)
 
         return result.scalars().all()
+
+
+def get_articles_without_title_translation():
+    with Session(engine) as session:
+        statement = (
+            select(Article)
+            .where(
+                Article.ai_summary.is_not(None),
+                Article.title_en.is_(None),
+            )
+            .order_by(Article.published_at.desc())
+        )
+
+        return session.execute(statement).scalars().all()
+
+
+def update_article_title_en(article_id: int, title_en: str):
+    with Session(engine) as session:
+        article = session.get(Article, article_id)
+
+        if not article:
+            return False
+
+        article.title_en = title_en
+
+        session.commit()
+
+        return True
 
 
 def get_articles_without_content():
@@ -221,6 +250,7 @@ def update_article_analysis(
     ai_summary: str,
     key_points: str,
     category: str,
+    title_en: str | None = None,
 ):
     with Session(engine) as session:
         article = session.get(Article, article_id)
@@ -228,6 +258,7 @@ def update_article_analysis(
         if not article:
             return False
 
+        article.title_en = title_en
         article.ai_summary = ai_summary
         article.key_points = key_points
         article.category = category

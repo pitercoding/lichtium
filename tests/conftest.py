@@ -30,6 +30,7 @@ SEED_ARTICLES = [
     },
     {
         "title": "New AI model beats benchmarks",
+        "title_en": "Fresh model tops the charts",
         "url": "https://example.com/ai-model-benchmarks",
         "summary": "AI research summary with record results.",
         "content": "Full content about the new AI model.",
@@ -91,6 +92,7 @@ def _seed_articles(engine):
             session.add(
                 Article(
                     title=article_data["title"],
+                    title_en=article_data.get("title_en"),
                     url=article_data["url"],
                     summary=article_data["summary"],
                     content=article_data["content"],

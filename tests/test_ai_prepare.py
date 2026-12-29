@@ -67,6 +67,7 @@ def test_create_article_prompt_requests_summary_key_points_and_category():
     )
 
     assert "summary in English" in prompt
+    assert "Translate the title into English" in prompt
     assert "exactly 3 key points" in prompt
     assert "exactly one of these categories" in prompt
 

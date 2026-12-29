@@ -1,6 +1,7 @@
 export interface Article {
     id: number;
     title: string;
+    original_title: string;
     url: string;
     published_at: string;
     ai_summary: string;

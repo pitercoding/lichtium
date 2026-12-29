@@ -44,7 +44,15 @@ export default function ArticleCard({
                 </time>
             </div>
 
-            <h2 className="article-title" lang="pt-BR">
+            <h2
+                className="article-title"
+                // Untranslated titles are still in Portuguese.
+                lang={
+                    article.title === article.original_title
+                        ? "pt-BR"
+                        : undefined
+                }
+            >
                 {/* The only link of the card; CSS stretches it over the card. */}
                 <Link href={`/articles/${article.id}${listQuery}`}>
                     {article.title}

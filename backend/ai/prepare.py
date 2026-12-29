@@ -34,6 +34,8 @@ You are a news analysis assistant.
 
 Analyze the following news article.
 
+Translate the title into English, keeping the names of products and companies.
+
 Write a concise summary in English.
 
 Identify exactly 3 key points in English.
