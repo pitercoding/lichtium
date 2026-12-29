@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Path, Query
 
 from database import (
     count_articles,
@@ -9,33 +9,67 @@ from database import (
 from schemas import (
     ArticlePaginationResponse,
     ArticleResponse,
+    ErrorResponse,
+    HealthResponse,
 )
+
+
+TAGS = [
+    {
+        "name": "articles",
+        "description": "News articles that already have an AI analysis.",
+    },
+    {
+        "name": "categories",
+        "description": "Categories assigned by the AI analysis.",
+    },
+    {
+        "name": "system",
+        "description": "Service status.",
+    },
+]
 
 
 app = FastAPI(
     title="Lichtium API",
-    description="REST API for AI-powered news analysis",
+    description=(
+        "Read-only API for technology news with AI-generated summaries, "
+        "key points and categories. The full text stays at the original "
+        "source, linked by the `url` field."
+    ),
     version="1.0.0",
+    openapi_tags=TAGS,
 )
 
 
 @app.get(
     "/articles",
     response_model=ArticlePaginationResponse,
+    tags=["articles"],
+    summary="List articles",
 )
 def list_articles(
-    category: str | None = None,
-    search: str | None = None,
+    category: str | None = Query(
+        default=None,
+        description="Exact category name, as returned by /categories.",
+    ),
+    search: str | None = Query(
+        default=None,
+        description="Case-insensitive text to find in titles and summaries.",
+    ),
     limit: int = Query(
         default=20,
         ge=1,
         le=100,
+        description="Maximum number of articles to return.",
     ),
     offset: int = Query(
         default=0,
         ge=0,
+        description="Number of articles to skip.",
     ),
 ):
+    """Return analyzed articles, newest first, one page at a time."""
     articles = get_articles(
         category=category,
         search=search,
@@ -61,16 +95,30 @@ def list_articles(
 @app.get(
     "/categories",
     response_model=list[str],
+    tags=["categories"],
+    summary="List categories",
 )
 def list_categories():
+    """Return the categories in use, in alphabetical order."""
     return get_categories()
 
 
 @app.get(
     "/articles/{article_id}",
     response_model=ArticleResponse,
+    tags=["articles"],
+    summary="Get an article",
+    responses={
+        404: {
+            "model": ErrorResponse,
+            "description": "No analyzed article has this ID.",
+        },
+    },
 )
-def get_article(article_id: int):
+def get_article(
+    article_id: int = Path(description="ID of the article."),
+):
+    """Return one analyzed article."""
     article = get_article_by_id(article_id)
 
     # Articles become public only after the AI analysis.
@@ -81,3 +129,14 @@ def get_article(article_id: int):
         )
 
     return article
+
+
+@app.get(
+    "/health",
+    response_model=HealthResponse,
+    tags=["system"],
+    summary="Health check",
+)
+def health():
+    """Report that the service is running, without querying the database."""
+    return {"status": "ok"}

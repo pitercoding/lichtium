@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi.testclient import TestClient
 
+import database
 from api import app
 from database import get_articles_without_analysis
 from schemas import ArticleResponse
@@ -425,3 +426,35 @@ def test_article_schema_normalizes_published_at_to_utc(published_at):
     assert article.model_dump(mode="json")["published_at"] == (
         "2024-01-02T01:30:00Z"
     )
+
+
+def test_health_does_not_query_the_database(monkeypatch):
+    monkeypatch.setattr(database, "engine", None)
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_openapi_documents_article_not_found():
+    schema = client.get("/openapi.json").json()
+    not_found = schema["paths"]["/articles/{article_id}"]["get"]["responses"]
+
+    assert not_found["404"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/ErrorResponse"
+    }
+
+
+def test_openapi_describes_every_operation():
+    schema = client.get("/openapi.json").json()
+    tags = {tag["name"] for tag in schema["tags"]}
+
+    for path in schema["paths"].values():
+        for operation in path.values():
+            assert operation["summary"]
+            assert operation["description"]
+            assert set(operation["tags"]) <= tags
+
+            for parameter in operation.get("parameters", []):
+                assert parameter["description"]
