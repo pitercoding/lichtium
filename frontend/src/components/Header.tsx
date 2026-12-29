@@ -1,4 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
+
+import CategoryNav from "@/components/CategoryNav";
+import SearchBar from "@/components/SearchBar";
+import { SITE_NAME } from "@/lib/site";
 
 
 export default function Header() {
@@ -11,21 +16,22 @@ export default function Header() {
                 >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                        src="/logo.png"
+                        src="/logo.svg"
                         alt=""
-                        width={28}
-                        height={28}
-                        className="site-logo-icon"
+                        width={32}
+                        height={32}
                     />
-                    Lichtium
+                    {SITE_NAME}
                 </Link>
 
-                <nav>
-                    <Link href="/">
-                        Articles
-                    </Link>
-                </nav>
+                <Suspense fallback={null}>
+                    <SearchBar />
+                </Suspense>
             </div>
+
+            <Suspense fallback={<div className="category-nav" />}>
+                <CategoryNav />
+            </Suspense>
         </header>
     );
 }

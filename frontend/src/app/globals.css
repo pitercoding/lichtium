@@ -74,9 +74,9 @@ main>p {
 }
 
 .article-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 280px;
   padding: 24px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -93,9 +93,29 @@ main>p {
   transform: translateY(-2px);
 }
 
-.article-category {
-  align-self: flex-start;
+.article-card:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.article-card-featured {
+  margin-bottom: 24px;
+  padding: 40px;
+  border-top: 3px solid var(--accent);
+}
+
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
   margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.article-category,
+.article-latest {
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--badge-background);
@@ -106,11 +126,38 @@ main>p {
   letter-spacing: 0.05em;
 }
 
+.article-latest {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 .article-title {
   margin: 0 0 12px;
   font-size: 23px;
   line-height: 1.3;
   letter-spacing: -0.01em;
+}
+
+.article-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Makes the whole card clickable; the card shows the focus outline. */
+.article-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.article-title a:focus-visible {
+  outline: none;
+}
+
+.article-card-featured .article-title {
+  max-width: 850px;
+  font-size: 38px;
+  line-height: 1.2;
 }
 
 .article-summary {
@@ -124,11 +171,16 @@ main>p {
   line-height: 1.7;
 }
 
-.article-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.article-card-featured .article-summary {
+  max-width: 850px;
+  font-size: 17px;
+}
+
+.article-read-more {
   margin-top: auto;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .article-link {
@@ -140,75 +192,6 @@ main>p {
 
 .article-link:hover {
   text-decoration: underline;
-}
-
-.article-external-link {
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.article-external-link:hover {
-  color: var(--foreground);
-}
-
-.article-controls {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 32px;
-}
-
-.article-controls form {
-  display: flex;
-  flex: 1;
-  gap: 8px;
-}
-
-.article-controls input {
-  width: 100%;
-  padding: 11px 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--foreground);
-  font-size: 14px;
-  transition: border-color 0.2s ease;
-}
-
-.article-controls input::placeholder {
-  color: var(--muted);
-}
-
-.article-controls button {
-  padding: 11px 18px;
-  border: none;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.article-controls button:hover {
-  background: var(--accent-hover);
-}
-
-.article-controls button:active {
-  transform: translateY(1px);
-}
-
-.category-filter {
-  padding: 11px 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--foreground);
-  font-size: 14px;
-  cursor: pointer;
 }
 
 .pagination {
@@ -263,12 +246,6 @@ main>p {
   color: var(--accent);
 }
 
-.article-details>.article-category {
-  display: block;
-  width: fit-content;
-  margin: 0 0 20px;
-}
-
 .article-details-title {
   max-width: 850px;
   margin: 0 0 16px;
@@ -320,27 +297,19 @@ main>p {
   margin-bottom: 0;
 }
 
-.article-details>.article-link {
+.article-source-button {
   display: inline-block;
-  margin-top: -8px;
-  padding: 11px 16px;
-  border: 1px solid var(--accent);
+  padding: 13px 20px;
   border-radius: 8px;
   background: var(--accent);
   color: var(--on-accent);
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.article-details>.article-link:hover {
-  background: var(--accent-hover);
-  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 700;
   text-decoration: none;
 }
 
-.article-details>.article-link:active {
-  transform: translateY(1px);
+.article-source-button:hover {
+  background: var(--accent-hover);
 }
 
 .article-ai-summary {
@@ -351,11 +320,20 @@ main>p {
   color: var(--accent);
 }
 
-.article-details-date {
-  margin: 0 0 28px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 10;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: 12px;
 }
 
 .site-header {
@@ -363,13 +341,20 @@ main>p {
   background: var(--surface);
 }
 
-.site-header-content {
+.site-header-content,
+.category-nav,
+.site-footer {
   width: min(1200px, 100% - 32px);
-  min-height: 64px;
   margin: 0 auto;
+}
+
+.site-header-content {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 0 12px;
 }
 
 .site-logo {
@@ -378,7 +363,7 @@ main>p {
   gap: 10px;
   color: var(--foreground);
   font-family: var(--font-serif);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -387,25 +372,81 @@ main>p {
   color: var(--accent);
 }
 
-.site-logo-icon {
-  flex-shrink: 0;
-  filter: invert(1);
-}
-
-.site-header nav {
+.search-form {
   display: flex;
-  gap: 20px;
+  flex: 0 1 420px;
+  gap: 8px;
 }
 
-.site-header nav a {
+.search-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 14px;
+}
+
+.search-form input::placeholder {
+  color: var(--muted);
+}
+
+.search-form button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-form button:hover {
+  background: var(--accent-hover);
+}
+
+/* Reserved height, so the page does not jump when the categories arrive. */
+.category-nav {
+  min-height: 45px;
+}
+
+.category-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-nav a {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
   color: var(--muted);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
 }
 
-.site-header nav a:hover {
+.category-nav a:hover {
+  color: var(--foreground);
+}
+
+.category-nav a[aria-current="page"] {
+  border-bottom-color: var(--accent);
   color: var(--accent);
+}
+
+.site-footer {
+  padding: 24px 0 40px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .empty-state,
@@ -475,21 +516,26 @@ main>p {
     gap: 16px;
   }
 
-  .article-card {
+  .article-card,
+  .article-card-featured {
     padding: 20px;
   }
 
-  .article-controls {
-    flex-direction: column;
-    align-items: stretch;
+  .article-grid,
+  .article-card-featured {
+    margin-bottom: 16px;
   }
 
-  .article-controls form {
-    width: 100%;
+  .article-card-featured .article-title {
+    font-size: 28px;
   }
 
-  .category-filter {
-    width: 100%;
+  .article-card-featured .article-summary {
+    font-size: 15px;
+  }
+
+  .search-form {
+    flex-basis: 100%;
   }
 
   .pagination {
@@ -523,7 +569,7 @@ main>p {
     line-height: 1.7;
   }
 
-  .article-details>.article-link {
+  .article-source-button {
     width: 100%;
     text-align: center;
   }

@@ -13,7 +13,7 @@ export default function ErrorPage({
     retry,
 }: ErrorPageProps) {
     return (
-        <main className="error-page">
+        <main id="main" className="error-page">
             <h1>Something went wrong</h1>
 
             <p>We couldn&apos;t load the articles. Please try again.</p>
